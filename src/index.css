@@ -1,0 +1,99 @@
+:root {
+  --bg: #f5f3fa;
+  --card: #ffffff;
+  --text: #1d1a26;
+  --muted: #6b6578;
+  --border: #e2deea;
+  --accent: #5b3cc4;
+  --accent-soft: #ece7fb;
+  --good: #1b7f4c;
+  --bad: #b3261e;
+  --gold: #b7860b;
+  font: 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: light dark;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14121b;
+    --card: #1f1c29;
+    --text: #ece9f4;
+    --muted: #a39db3;
+    --border: #34303f;
+    --accent: #a48bff;
+    --accent-soft: #2c2645;
+    --good: #5fd39a;
+    --bad: #ff8a80;
+    --gold: #f2c14e;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2 { margin: 0 0 0.75rem; line-height: 1.2; }
+h1 { font-size: 1.4rem; }
+h2 { font-size: 1.1rem; }
+
+.app { max-width: 720px; margin: 0 auto; padding: 1rem 1rem 3rem; }
+.app-header { padding: 0.5rem 0 1rem; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.hint { color: var(--muted); font-size: 0.9rem; }
+.error { color: var(--bad); font-weight: 600; }
+.round-info { margin: 0 0 0.75rem; }
+
+button { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--border); padding: 0.6rem 1rem; background: var(--card); color: var(--text); }
+button:disabled { opacity: 0.4; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; width: 100%; font-weight: 600; padding: 0.8rem; }
+button.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+button.link { border: none; background: none; color: var(--muted); padding: 0.4rem; }
+
+input:not([type]) , input[type='text'] {
+  font: inherit; padding: 0.55rem 0.7rem; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--text); flex: 1; min-width: 0;
+}
+
+.player-list { padding: 0; margin: 0 0 0.75rem; list-style: none; display: grid; gap: 0.5rem; }
+.player-list li { display: flex; gap: 0.5rem; align-items: center; }
+.dealer-pick { font-size: 0.85rem; color: var(--muted); display: flex; align-items: center; gap: 0.25rem; white-space: nowrap; }
+
+.entry-list { list-style: none; padding: 0; margin: 0; }
+.entry-list li { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
+.entry-list .name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-weight: 600; }
+.badge { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; background: var(--accent-soft); color: var(--accent); padding: 0.1rem 0.45rem; border-radius: 999px; }
+.sub { font-weight: 400; color: var(--muted); font-size: 0.85rem; }
+
+.stepper { display: flex; align-items: center; gap: 0.25rem; }
+.stepper button { width: 2.6rem; height: 2.6rem; padding: 0; font-size: 1.3rem; }
+.stepper output { min-width: 2rem; text-align: center; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stepper output.empty { color: var(--muted); }
+
+.leaderboard { list-style: none; padding: 0; margin: 0; }
+.leaderboard li { display: flex; gap: 0.75rem; padding: 0.4rem 0; align-items: center; }
+.leaderboard .rank { width: 1.5rem; text-align: center; color: var(--muted); font-weight: 700; }
+.leaderboard .name { flex: 1; }
+.leaderboard .score { font-weight: 700; font-variant-numeric: tabular-nums; }
+.leaderboard .leader .rank, .leaderboard .leader .score { color: var(--gold); }
+
+.table-wrap { overflow-x: auto; }
+.scoresheet { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.scoresheet th, .scoresheet td { padding: 0.35rem 0.5rem; text-align: center; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.scoresheet thead th { font-size: 0.85rem; }
+.scoresheet td.dealer { background: var(--accent-soft); }
+.scoresheet .total { display: block; font-weight: 700; }
+.scoresheet .delta { display: block; font-size: 0.75rem; color: var(--muted); }
+.scoresheet .delta.pos { color: var(--good); }
+.scoresheet .delta.neg { color: var(--bad); }
+
+.winner { text-align: center; font-size: 1.2rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
