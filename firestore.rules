@@ -1,0 +1,34 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // One document per live link. Anything not matched here is denied.
+    match /liveGames/{liveId} {
+      // Anyone who has the link can watch, but nobody can list or search games.
+      allow get: if true;
+      allow list: if false;
+
+      // Only the browser that created the link can change or remove it.
+      allow create: if liveId.matches('^[a-z0-9]{20}$') && isHost(request.resource.data) && isValid(request.resource.data);
+      allow update: if isHost(resource.data) && isHost(request.resource.data) && isValid(request.resource.data);
+      allow delete: if isHost(resource.data);
+    }
+
+    function isHost(data) {
+      return request.auth != null && data.hostUid == request.auth.uid;
+    }
+
+    function isValid(data) {
+      let game = data.game;
+      return data.keys().hasOnly(['hostUid', 'game', 'updatedAt'])
+        && data.updatedAt == request.time
+        && game.keys().hasOnly(['id', 'players', 'firstDealer', 'rounds', 'createdAt'])
+        && game.players is list
+        && game.players.size() >= 3 && game.players.size() <= 6
+        && game.players.join('').size() <= 120
+        && game.firstDealer is int
+        && game.rounds is list
+        && game.rounds.size() >= 1 && game.rounds.size() <= 20;
+    }
+  }
+}

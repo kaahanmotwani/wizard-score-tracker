@@ -97,3 +97,11 @@ input:not([type]) , input[type='text'] {
 
 .winner { text-align: center; font-size: 1.2rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+a { color: var(--accent); }
+.badge.live { background: var(--good); color: var(--card); }
+.watch-status { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.5rem; }
+.bids { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; }
+.share-code { display: grid; justify-items: center; gap: 0.5rem; margin-bottom: 0.75rem; text-align: center; }
+.share-code svg { border-radius: 10px; max-width: 100%; }
+.share-code a { font-size: 0.85rem; overflow-wrap: anywhere; }

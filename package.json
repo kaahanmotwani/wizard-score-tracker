@@ -8,9 +8,13 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "dev:live": "npx -y firebase-tools@16.0.1 emulators:exec --project demo-wizard \"vite --mode emulator\"",
+    "test:live": "npx -y firebase-tools@16.0.1 emulators:exec --project demo-wizard \"vitest run src/live\""
   },
   "dependencies": {
+    "firebase": "^13.5.1",
+    "qrcode.react": "^4.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
