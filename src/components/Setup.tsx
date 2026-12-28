@@ -10,7 +10,9 @@ export function Setup({ onStart }: { onStart: (game: Game) => void }) {
   const setName = (i: number, name: string) => setNames(names.map((n, j) => (j === i ? name : n)))
   const remove = (i: number) => {
     setNames(names.filter((_, j) => j !== i))
-    if (dealer >= names.length - 1) setDealer(0)
+    // Keep the same person as dealer; if the dealer was removed, fall back to the first player.
+    if (i === dealer) setDealer(0)
+    else if (i < dealer) setDealer(dealer - 1)
   }
 
   const start = (e: React.FormEvent) => {
