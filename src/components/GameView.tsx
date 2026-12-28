@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { phase, undo } from '../game/game'
-import { cardsInRound, dealerForRound, standings, totalRounds, type Game } from '../game/rules'
+import type { Game } from '../game/rules'
+import { GameStatus } from './GameStatus'
 import { Leaderboard } from './Leaderboard'
 import { RoundEntry } from './RoundEntry'
 import { Scoresheet } from './Scoresheet'
@@ -9,38 +10,20 @@ interface Props {
   game: Game
   onChange: (game: Game) => void
   onNewGame: () => void
+  /** Shown between the entry form and the scores. */
+  children?: ReactNode
 }
 
-export function GameView({ game, onChange, onNewGame }: Props) {
+export function GameView({ game, onChange, onNewGame, children }: Props) {
   const [confirmingNew, setConfirmingNew] = useState(false)
   const finished = phase(game) === 'finished'
-  const roundNumber = game.rounds.length
-  const rounds = totalRounds(game.players.length)
   const canUndo = finished || game.rounds.length > 1 || game.rounds[0].bids.some((b) => b !== null)
 
   return (
     <>
-      {finished ? (
-        <section className="card winner">
-          <h2>Game over</h2>
-          <p>
-            🏆{' '}
-            {standings(game)
-              .filter((s) => s.rank === 1)
-              .map((s) => s.name)
-              .join(' & ')}{' '}
-            wins!
-          </p>
-        </section>
-      ) : (
-        <>
-          <p className="round-info">
-            Round <strong>{roundNumber}</strong> of {rounds} · {cardsInRound(roundNumber)} {cardsInRound(roundNumber) === 1 ? 'card' : 'cards'} each · Dealer:{' '}
-            <strong>{game.players[dealerForRound(game, roundNumber)]}</strong>
-          </p>
-          <RoundEntry game={game} onChange={onChange} />
-        </>
-      )}
+      <GameStatus game={game} />
+      {!finished && <RoundEntry game={game} onChange={onChange} />}
+      {children}
       <Leaderboard game={game} />
       <Scoresheet game={game} />
       <div className="actions">

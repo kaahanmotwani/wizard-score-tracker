@@ -2,7 +2,7 @@
 
 A phone-friendly scorekeeper for the card game **Wizard**. Enter everyone's bids and tricks each round, and it does the math, rotates the dealer, and keeps a live leaderboard.
 
-> **Status:** step 1 of the plan is done. The app works on one device (the person keeping score). Live multi-device viewing, hosting, and extras like stats and variant rules are coming next. See [Roadmap](#roadmap).
+> **Status:** steps 1 and 2 of the plan are built: scorekeeping, and live scores for friends. Extras like stats and variant rules are next. See [Roadmap](#roadmap).
 
 ---
 
@@ -47,11 +47,60 @@ The game is saved on your phone as you go, so closing the tab or refreshing won'
 
 ---
 
+### Let friends follow along
+1. While a game is going, the scorekeeper taps **Share live scores**.
+2. Everyone else scans the **QR code**, or opens the link you send them with **Copy link** or **Send link**. They don't need an account or an app.
+3. Their screen shows the round, dealer, bids, leaderboard, and scoresheet, and updates by itself when the scorekeeper locks in bids or scores a round.
+
+Good to know:
+- **Only the scorekeeper's phone can change scores.** Everyone else can only watch.
+- **Anyone with the link can watch**, including the player names, so share it with the people you want to see it.
+- **The link stays the same for your next game**, so nobody has to scan again.
+- **If the scorekeeper loses signal,** keep playing. Friends catch up when that phone is back online.
+- **Stop sharing** removes the game from the internet and the link stops working. Your game stays on your phone.
+- Keep scoring in the same browser. Clearing its data, or switching to another browser or phone, means making a new link.
+
+If you don't see **Share live scores**, this copy of the app hasn't been [set up for it](#putting-it-online). Everything else still works.
+
+---
+
 ## Roadmap
 1. ✅ **Core scorekeeper:** players, bids, tricks, scoring, leaderboard, scoresheet, undo.
-2. ⏳ **Live multiplayer + hosting:** the scorekeeper shares a link or QR code, and everyone can follow the scores live on their own phones without making an account. Hosted on Vercel, with Firebase syncing the game between devices.
+2. ✅ **Live scores for friends:** the scorekeeper shares a link or QR code, and everyone can follow live on their own phones without making an account. To host it, follow [Putting it online](#putting-it-online).
 3. ⏳ **Extras:** optional variant rules (for example, the dealer can't bid so that total bids equal the number of tricks), game history, player stats (bid accuracy, wins), and installing it to your home screen.
 4. ⏳ **Polish:** fixes based on real game nights.
+
+---
+
+## Putting it online
+
+You do this once. The app is hosted on Vercel, and Firebase passes the scores between phones. Firebase's free Spark plan is enough: it [allows](https://firebase.google.com/pricing) 20,000 writes and 50,000 reads a day, and a full game uses about 40 writes, plus about 40 reads per friend watching.
+
+### 1. Set up Firebase
+1. In the [Firebase console](https://console.firebase.google.com), create a project. You don't need Google Analytics.
+2. Open **Security > Authentication**, and on the **Sign-in method** tab turn on **Anonymous**. This is how the database recognizes the scorekeeper's phone. Nobody sees a sign-in screen.
+3. Open **Databases & Storage > Firestore** and choose **Create database**. Pick a location near you and start in **production mode**.
+4. Open the database's **Rules** tab, replace everything there with the contents of [`firestore.rules`](firestore.rules), and publish. **Don't skip this:** these rules are what let friends watch and stop them from changing scores.
+5. On the project overview page, add a **Web** app (you don't need Firebase Hosting). Keep the `firebaseConfig` values it shows for the next part.
+
+### 2. Set up Vercel
+1. In [Vercel](https://vercel.com/new), import this GitHub repository. Vercel recognizes Vite, so leave the build settings alone.
+2. Add these environment variables:
+
+   | Name | Value from `firebaseConfig` |
+   |---|---|
+   | `VITE_FIREBASE_API_KEY` | `apiKey` |
+   | `VITE_FIREBASE_PROJECT_ID` | `projectId` |
+   | `VITE_FIREBASE_APP_ID` | `appId` |
+
+3. Deploy. If you add or change the variables later, redeploy, because they're built into the app.
+
+These three values aren't secrets. Every Firebase web app sends them to the browser, and the security rules are what protect the data. Never add a Firebase *service account* key to this app.
+
+### 3. Check it
+Open the site's main (production) address on your phone, start a game, and share it. Open the link on another phone and score a round. If the panel says **Problem**, check that Anonymous sign-in is on and the rules are published.
+
+If `firestore.rules` changes in a later update, publish it again the same way.
 
 ---
 
@@ -65,12 +114,19 @@ npm run dev      # start a local dev server
 npm test         # run the unit tests
 npm run build    # type-check and build to dist/
 npm run lint     # lint with oxlint
+
+npm run dev:live   # dev server with live sharing, using a local Firebase emulator
+npm run test:live  # test syncing and the security rules against the emulator
 ```
+
+The two `live` commands need Java 25 or newer, but no Firebase account. To use a real Firebase project locally, copy `.env.example` to `.env.local` and fill it in. Without either, the app runs with live sharing hidden.
 
 Code layout:
 - `src/game/rules.ts`: Wizard rules and scoring (pure functions, no UI).
 - `src/game/game.ts`: game state changes (create game, submit bids/tricks, undo).
 - `src/components/`: the screens.
+- `src/live/`: live sharing. `client.ts` holds all the Firebase code and is only downloaded when sharing is used.
+- `firestore.rules`: who can read and write shared games.
 - `src/storage.ts`: saves the current game in the browser's localStorage.
 
 ## License
